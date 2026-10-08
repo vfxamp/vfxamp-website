@@ -48,6 +48,52 @@ p { margin: 0 0 1em; line-height: 1.6; }
   transform: translateY(0);
 }
 
+/* --- Top nav --------------------------------------------------------------- */
+.site-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: 28px 0;
+}
+
+.site-nav .wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.site-nav .nav-logo {
+  font-family: var(--display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 16px;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.site-nav .nav-links {
+  display: flex;
+  gap: 28px;
+}
+
+.site-nav .nav-links a {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink-soft);
+  transition: color 0.2s ease;
+}
+
+.site-nav .nav-links a:hover { color: var(--accent); }
+
+/* On the Lab page (no hero) the nav sits in normal flow, not overlaid. */
+.site-nav--static { position: relative; padding: 36px 0 0; }
+
 /* --- Hero --------------------------------------------------------------- */
 .hero {
   min-height: 92vh;
@@ -219,6 +265,66 @@ p { margin: 0 0 1em; line-height: 1.6; }
   text-transform: uppercase;
   color: var(--accent);
   margin-bottom: 14px;
+}
+
+/* --- Lab page -------------------------------------------------------------- */
+.lab-hero {
+  padding: 48px 0 64px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.lab-hero h1 {
+  font-family: var(--display);
+  font-size: clamp(40px, 7vw, 72px);
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  margin-bottom: 20px;
+}
+
+.lab-hero .hero-lede { margin-bottom: 0; }
+
+.lab-entry {
+  padding: 64px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.lab-entry:last-of-type { border-bottom: none; }
+
+.lab-entry-date {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+
+.lab-entry h2 {
+  font-family: var(--display);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  margin-bottom: 18px;
+}
+
+.lab-entry-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+}
+
+@media (min-width: 760px) {
+  .lab-entry-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+.lab-entry-grid img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 4px;
 }
 
 /* --- Contact / footer ------------------------------------------------------ */
