@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VFX AMP — The AI Harness for Visual Effects</title>
+<meta name="description" content="VFX AMP builds the AI harness for visual effects production — a real, governed pipeline, not ad hoc tools. Proven on Pip's Pond, built by a 20-year CG Supervisor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+
+<main>
+
+  <section class="hero">
+    <div class="wrap reveal" id="hero-content">
+      <p class="kicker">VFX AI Harness</p>
+      <h1>VFX AMP</h1>
+      <p class="hero-lede">
+        An AI harness for visual effects production — the orchestration layer
+        that turns scattered AI experiments into a real, repeatable pipeline.
+        Built from twenty years inside VFX production, not outside it.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-fill" href="#proof">See It In Action &rarr;</a>
+        <a class="btn btn-outline" href="#contact">Get in Touch &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap reveal">
+      <h2>What It Is</h2>
+      <p class="lede">The gap isn't access to AI. It's structure.</p>
+      <p class="body-text">
+        Most studios are living the same story: artists experimenting with generative
+        tools one by one, nothing repeatable, nothing governed, nothing that survives
+        contact with an NDA. VFX AMP is the harness that closes that gap — an
+        orchestration layer that drives generation tooling (Comfy, Houdini, and more)
+        through a real, structured pipeline, with an <strong>air-gapped option</strong>
+        for anything that can't leave the building.
+      </p>
+      <p class="body-text">
+        It's not a replacement for craft or judgement. It's the thing that clears the
+        mechanical work out from under a team so the senior eyes on a show can spend
+        their time where it actually matters.
+      </p>
+    </div>
+  </section>
+
+  <section class="block" id="proof">
+    <div class="wrap reveal">
+      <h2>Proof of Concept</h2>
+      <p class="lede">Pip's Pond — Mark II of the pipeline.</p>
+      <div class="proof-grid">
+        <div>
+          <p class="body-text">
+            Pip's Pond is the live testbed: a full animated short-form production run
+            end to end through the harness — character, environment, shot generation,
+            all orchestrated rather than hand-cranked one prompt at a time.
+          </p>
+          <p class="body-text">
+            The same character and asset library isn't locked to one show. Pulled out
+            of Pip's Pond and placed into a new scene, a new context, even a different
+            kind of production entirely, it behaves like a real, portable film asset —
+            not a one-off generation that has to be rebuilt from scratch every time.
+          </p>
+        </div>
+        <div>
+          <img src="media/pip-harness-output.jpg" alt="Character generated through the VFX AMP harness, from the Pip's Pond production run">
+          <p class="proof-caption">One output from the harness — generated and orchestrated, not hand-prompted shot by shot.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="wrap reveal">
+      <h2>The Offer</h2>
+      <p class="lede">Harness access and licensing, by subscription.</p>
+      <div class="offer-grid">
+        <div class="offer-card">
+          <p class="offer-tag">Harness Access &amp; Licensing</p>
+          <h3>Subscription</h3>
+          <p>
+            Ongoing access to the pipeline itself — the orchestration layer, not
+            just a bundle of disconnected tools — with licensing covered as part
+            of the subscription. Built for studios who want a real production
+            asset, not another pilot that never scales.
+          </p>
+        </div>
+        <div class="offer-card">
+          <p class="offer-tag">Onboarding</p>
+          <h3>Training</h3>
+          <p>
+            Hands-on training to get a team actually running on the harness —
+            pitched at the level of the room, from artists picking it up for the
+            first time to leads who need to supervise it on a live show.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact block" id="contact">
+    <div class="wrap reveal">
+      <h2>Get in Touch</h2>
+      <p class="lede">Early access and studio enquiries.</p>
+      <!-- TODO: confirm the real contact address for VFX AMP before this goes live. -->
+      <a class="btn btn-fill" href="mailto:hello@vfxamp.com">Get in Touch</a>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>VFX AMP — the AI harness for visual effects.</p>
+    <a href="https://i3dc.co.uk" target="_blank" rel="noopener">i3dc.co.uk &rarr;</a>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    var targets = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    targets.forEach(function (el) { io.observe(el); });
+  });
+</script>
+
+</body>
+</html>
