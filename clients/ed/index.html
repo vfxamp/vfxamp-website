@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shot review: VFXAmp client zone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.41.1/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../zone.css">
+<style>
+  .shots { display: flex; flex-direction: column; gap: 32px; margin-top: 32px; }
+  .shot { overflow: hidden; }
+  .shot-head { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .shot-code { font-family: "IBM Plex Mono", monospace; font-size: 14px; color: var(--text1); }
+  .shot-title { font-size: 15px; color: var(--text2); }
+  .spacer { flex: 1; }
+  .view-toggle { display: flex; border: 1px solid var(--border-visible); border-radius: 4px; overflow: hidden; }
+  .view-toggle button { height: 30px; padding: 0 12px; background: transparent; border: none; color: var(--text2); font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+  .view-toggle button + button { border-left: 1px solid var(--border-visible); }
+  .view-toggle button:hover { color: var(--text1); }
+  .view-toggle button.on { background: var(--surface3); color: var(--text1); }
+
+  /* Stage: plate underneath, final on top. Wipe clips the final. */
+  .stage { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; user-select: none; }
+  .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+  .stage .v-final { clip-path: inset(0 0 0 var(--pos, 50%)); }
+  .stage .tag-plate, .stage .tag-final { position: absolute; bottom: 14px; z-index: 3; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(10,12,15,0.75); color: var(--text1); padding: 4px 8px; border-radius: 2px; pointer-events: none; }
+  .stage .tag-plate { left: 14px; }
+  .stage .tag-final { right: 14px; }
+  .wipe-line { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 2px; background: var(--accent); transform: translateX(-1px); pointer-events: none; z-index: 2; }
+  .wipe-handle { position: absolute; top: 50%; left: var(--pos, 50%); transform: translate(-50%, -50%); width: 32px; height: 32px; border-radius: 4px; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; font-size: 18px; pointer-events: none; z-index: 2; }
+  .wipe-hit { position: absolute; inset: 0; z-index: 1; cursor: ew-resize; }
+
+  /* Side by side */
+  .stage.side { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); }
+  .stage.side video { position: static; aspect-ratio: 16 / 9; height: auto; }
+  .stage.side .v-final { clip-path: none; }
+  .stage.side .wipe-line, .stage.side .wipe-handle, .stage.side .wipe-hit { display: none; }
+  .stage.side .tag-plate { left: 14px; }
+  .stage.side .tag-final { right: 14px; }
+  /* Final only */
+  .stage.final-only .v-final { clip-path: none; }
+  .stage.final-only .v-plate, .stage.final-only .wipe-line, .stage.final-only .wipe-handle, .stage.final-only .wipe-hit, .stage.final-only .tag-plate { display: none; }
+
+  .transport { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--surface2); }
+  .tbtn { background: none; border: none; color: var(--text1); font-size: 18px; cursor: pointer; padding: 4px; display: flex; border-radius: 4px; }
+  .tbtn:hover { color: var(--accent); }
+  .tbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .scrub { flex: 1; height: 16px; display: flex; align-items: center; cursor: pointer; position: relative; }
+  .scrub-track { width: 100%; height: 4px; background: var(--surface3); border-radius: 2px; position: relative; }
+  .scrub-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); border-radius: 2px; }
+  .tc { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--text2); white-space: nowrap; min-width: 128px; text-align: right; }
+  .loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 4; color: var(--text3); font-size: 13px; gap: 8px; background: #000; }
+  .loading.hide { display: none; }
+
+  .shot-foot { display: grid; grid-template-columns: 1fr auto; gap: 24px; padding: 20px; align-items: start; }
+  .specs { display: flex; gap: 24px; flex-wrap: wrap; font-size: 13px; color: var(--text3); }
+  .specs b { color: var(--text1); font-weight: 400; font-family: "IBM Plex Mono", monospace; }
+  .keys { grid-column: 1 / -1; font-size: 12px; color: var(--text3); }
+  .keys kbd { font-family: "IBM Plex Mono", monospace; font-size: 11px; border: 1px solid var(--border-visible); border-radius: 2px; padding: 1px 5px; color: var(--text2); }
+  .decide { display: flex; gap: 8px; flex-wrap: wrap; }
+  .note-area { grid-column: 1 / -1; display: none; }
+  .shot.noting .note-area { display: block; }
+  .note-area .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+  .verdict { grid-column: 1 / -1; display: none; align-items: center; gap: 10px; font-size: 14px; padding: 12px 16px; border-radius: 4px; }
+  .verdict.show { display: flex; }
+  .verdict.ok { background: var(--success-bg); color: var(--success); }
+  .verdict.note { background: var(--accent-subtle); color: var(--accent); }
+  .verdict .undo { margin-left: auto; background: none; border: none; color: inherit; font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+
+  .coming { aspect-ratio: 16 / 9; background: var(--surface2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--text3); text-align: center; padding: 24px;
+    background-image: linear-gradient(rgba(129,140,153,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(129,140,153,0.06) 1px, transparent 1px); background-size: 32px 32px; }
+  .coming i { font-size: 32px; }
+  .coming .ct { font-size: 16px; color: var(--text2); }
+  .coming .cs { font-size: 13px; max-width: 420px; }
+
+  @media (max-width: 720px) {
+    .shot-foot { grid-template-columns: 1fr; }
+    .stage.side { grid-template-columns: 1fr; }
+    .tc { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-flag"><b>Preview</b>Not online yet. Approvals and notes aren't saved yet.</div>
+
+<header class="zbar">
+  <div class="wrap">
+    <a class="wordmark" href="../"><span class="mark"></span>VFXAMP</a>
+    <div class="zbar-right"><span class="who">Ed</span><span class="avatar">ED</span><a class="signout" href="../">Sign out</a></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="phead">
+    <div class="crumb"><a href="../">Your projects</a> / ED</div>
+    <h1>Background figure removal</h1>
+    <p>Each shot plays against its original plate. Drag across the frame to compare, or switch to side by side. Approve a shot when you're happy, or leave a note and we'll pick it up.</p>
+    <div class="phead-meta">
+      <span class="meta">Shots <b class="mono">2</b></span>
+      <span class="meta">Ready to review <b class="mono">1</b></span>
+      <span class="meta">Approved <b class="mono" id="approved">0</b></span>
+    </div>
+  </div>
+
+  <div class="shots">
+
+    <div class="panel shot" id="vfx02">
+      <div class="shot-head">
+        <span class="shot-code">VFX02</span>
+        <span class="shot-title">Man in restaurant</span>
+        <span class="tag tag-info" id="vfx02-tag">Ready for review</span>
+        <span class="spacer"></span>
+        <div class="view-toggle">
+          <button class="on" data-mode="wipe">Wipe</button>
+          <button data-mode="side">Side by side</button>
+          <button data-mode="final-only">Final</button>
+        </div>
+      </div>
+      <div class="stage" id="stage" style="--pos:50%">
+        <video class="v-plate" id="plate" src="media/vfx02_plate.mp4" muted playsinline preload="auto"></video>
+        <video class="v-final" id="final" src="media/vfx02_final.mp4" poster="media/vfx02_poster.jpg" muted playsinline preload="auto"></video>
+        <span class="tag-plate">Plate</span>
+        <span class="tag-final">Final</span>
+        <div class="wipe-line"></div>
+        <div class="wipe-handle"><i class="ti ti-arrows-horizontal"></i></div>
+        <div class="wipe-hit" id="wipe-hit"></div>
+        <div class="loading" id="loading"><i class="ti ti-loader-2"></i>Loading shot</div>
+      </div>
+      <div class="transport">
+        <button class="tbtn" id="prev" aria-label="Previous frame"><i class="ti ti-player-skip-back"></i></button>
+        <button class="tbtn" id="play" aria-label="Play"><i class="ti ti-player-play-filled"></i></button>
+        <button class="tbtn" id="next" aria-label="Next frame"><i class="ti ti-player-skip-forward"></i></button>
+        <div class="scrub" id="scrub"><div class="scrub-track"><div class="scrub-fill" id="fill"></div></div></div>
+        <span class="tc" id="tc">Frame 1 / 210</span>
+        <button class="tbtn" id="loop" aria-label="Loop" title="Loop"><i class="ti ti-repeat"></i></button>
+      </div>
+      <div class="shot-foot">
+        <div class="specs">
+          <span>Frames <b>210</b></span>
+          <span>Delivery <b>3200&times;1800 ProRes 4444</b></span>
+          <span>Frame rate <b>24 fps</b></span>
+        </div>
+        <div class="decide">
+          <a class="btn btn-secondary btn-sm" href="media/VI_VFX02_BG_Figure_Removal_v001.mov" download><i class="ti ti-download"></i>ProRes (844 MB)</a>
+          <button class="btn btn-secondary btn-sm note-btn"><i class="ti ti-message"></i>Add note</button>
+          <button class="btn btn-primary btn-sm approve"><i class="ti ti-check"></i>Approve</button>
+        </div>
+        <div class="keys">Keys: <kbd>Space</kbd> play / pause &nbsp; <kbd>&larr;</kbd> <kbd>&rarr;</kbd> step one frame &nbsp; <kbd>W</kbd> wipe &nbsp; <kbd>S</kbd> side by side &nbsp; <kbd>F</kbd> final</div>
+        <div class="note-area">
+          <label class="field-label">Your note on VFX02</label>
+          <textarea class="input" id="note-text" placeholder="What would you like changed? The current frame is added for you."></textarea>
+          <div class="row">
+            <button class="btn btn-ghost btn-sm cancel">Cancel</button>
+            <button class="btn btn-primary btn-sm send-note"><i class="ti ti-send"></i>Send note</button>
+          </div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+      </div>
+    </div>
+
+    <div class="panel shot" id="vfx01">
+      <div class="shot-head">
+        <span class="shot-code">VFX01</span>
+        <span class="shot-title">Background figure removal</span>
+        <span class="tag tag-neutral">In progress</span>
+      </div>
+      <div class="coming">
+        <i class="ti ti-hourglass"></i>
+        <div class="ct">Final coming soon</div>
+        <div class="cs">We're finishing the last revision. You'll get an email when it's ready to review.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="zfoot"><div class="wrap"><span>&copy; 2026 VFXAmp</span><span class="mono">Private client zone</span></div></footer>
+
+<div class="toast" id="toast"><i class="ti ti-circle-check"></i><span id="toast-text"></span></div>
+
+<script>
+  const FPS = 24, FRAMES = 210;
+  const plate = document.getElementById('plate'), final = document.getElementById('final');
+  const stage = document.getElementById('stage');
+  const playBtn = document.getElementById('play'), tc = document.getElementById('tc'), fill = document.getElementById('fill');
+  let looping = true, ready = 0;
+
+  const toast = (msg) => { const t = document.getElementById('toast'); document.getElementById('toast-text').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); };
+  const frameOf = t => Math.min(FRAMES, Math.floor(t * FPS + 0.001) + 1);
+
+  [plate, final].forEach(v => v.addEventListener('loadeddata', () => { if (++ready === 2) document.getElementById('loading').classList.add('hide'); }));
+
+  function seekFrame(f) {
+    f = Math.max(1, Math.min(FRAMES, f));
+    const t = (f - 1) / FPS + 0.5 / FPS;   // land mid-frame so both decoders show the same frame
+    final.currentTime = t; plate.currentTime = t; render();
+  }
+  function render() {
+    const f = frameOf(final.currentTime);
+    tc.textContent = `Frame ${f} / ${FRAMES}`;
+    fill.style.width = ((f - 1) / (FRAMES - 1) * 100) + '%';
+  }
+  function play() {
+    if (final.ended || frameOf(final.currentTime) >= FRAMES) seekFrame(1);
+    plate.currentTime = final.currentTime;
+    Promise.all([final.play(), plate.play()]).catch(() => {});
+    playBtn.innerHTML = '<i class="ti ti-player-pause-filled"></i>'; playBtn.setAttribute('aria-label', 'Pause');
+    requestAnimationFrame(tick);
+  }
+  function pause() {
+    final.pause(); plate.pause();
+    seekFrame(frameOf(final.currentTime));   // snap both to the same frame
+    playBtn.innerHTML = '<i class="ti ti-player-play-filled"></i>'; playBtn.setAttribute('aria-label', 'Play');
+  }
+  function tick() {
+    if (final.paused) return;
+    if (Math.abs(plate.currentTime - final.currentTime) > 0.5 / FPS) plate.currentTime = final.currentTime;
+    render();
+    requestAnimationFrame(tick);
+  }
+  final.addEventListener('ended', () => { if (looping) { seekFrame(1); play(); } else pause(); });
+
+  playBtn.onclick = () => final.paused ? play() : pause();
+  document.getElementById('prev').onclick = () => { pause(); seekFrame(frameOf(final.currentTime) - 1); };
+  document.getElementById('next').onclick = () => { pause(); seekFrame(frameOf(final.currentTime) + 1); };
+  const loopBtn = document.getElementById('loop');
+  loopBtn.style.color = 'var(--accent)';
+  loopBtn.onclick = () => { looping = !looping; loopBtn.style.color = looping ? 'var(--accent)' : 'var(--text3)'; toast(looping ? 'Loop on' : 'Loop off'); };
+
+  // Scrub bar
+  const scrub = document.getElementById('scrub');
+  const scrubTo = e => { const r = scrub.getBoundingClientRect(); const p = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); seekFrame(Math.round(p * (FRAMES - 1)) + 1); };
+  let scrubbing = false;
+  scrub.addEventListener('pointerdown', e => { scrubbing = true; if (!final.paused) pause(); scrubTo(e); scrub.setPointerCapture(e.pointerId); });
+  scrub.addEventListener('pointermove', e => { if (scrubbing) scrubTo(e); });
+  scrub.addEventListener('pointerup', () => scrubbing = false);
+
+  // Wipe drag
+  const hit = document.getElementById('wipe-hit');
+  const wipeTo = e => { const r = stage.getBoundingClientRect(); const p = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); stage.style.setProperty('--pos', p + '%'); };
+  let wiping = false;
+  hit.addEventListener('pointerdown', e => { wiping = true; wipeTo(e); hit.setPointerCapture(e.pointerId); });
+  hit.addEventListener('pointermove', e => { if (wiping) wipeTo(e); });
+  hit.addEventListener('pointerup', () => wiping = false);
+
+  // View modes
+  const shot = document.getElementById('vfx02');
+  function setMode(mode) {
+    stage.classList.remove('side', 'final-only');
+    if (mode !== 'wipe') stage.classList.add(mode);
+    shot.querySelectorAll('.view-toggle button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  }
+  shot.querySelectorAll('.view-toggle button').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+  document.addEventListener('keydown', e => {
+    if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); playBtn.click(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); document.getElementById('prev').click(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); document.getElementById('next').click(); }
+    else if (e.key === 'w' || e.key === 'W') setMode('wipe');
+    else if (e.key === 's' || e.key === 'S') setMode('side');
+    else if (e.key === 'f' || e.key === 'F') setMode('final-only');
+  });
+
+  // Approve / note (front end only until the client server exists)
+  const verdict = document.getElementById('verdict'), tag = document.getElementById('vfx02-tag'), decide = shot.querySelector('.decide');
+  const setVerdict = (kind, html) => {
+    verdict.className = 'verdict show ' + kind;
+    verdict.innerHTML = html + '<button class="undo">Undo</button>';
+    decide.style.display = 'none'; shot.classList.remove('noting');
+    verdict.querySelector('.undo').onclick = () => {
+      verdict.className = 'verdict'; decide.style.display = '';
+      tag.className = 'tag tag-info'; tag.textContent = 'Ready for review';
+      document.getElementById('approved').textContent = '0';
+    };
+  };
+  shot.querySelector('.approve').onclick = () => {
+    setVerdict('ok', '<i class="ti ti-circle-check"></i>You approved VFX02. Thank you.');
+    tag.className = 'tag tag-success'; tag.textContent = 'Approved';
+    document.getElementById('approved').textContent = '1';
+    toast('VFX02 approved. (Preview: not saved yet.)');
+  };
+  shot.querySelector('.note-btn').onclick = () => {
+    pause();
+    const ta = document.getElementById('note-text');
+    if (!ta.value.trim()) ta.value = `Frame ${frameOf(final.currentTime)}: `;
+    shot.classList.add('noting'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+  };
+  shot.querySelector('.cancel').onclick = () => shot.classList.remove('noting');
+  shot.querySelector('.send-note').onclick = () => {
+    const ta = document.getElementById('note-text');
+    if (!ta.value.replace(/^Frame \d+:\s*/, '').trim()) { ta.focus(); toast('Add a note first, then send.'); return; }
+    setVerdict('note', '<i class="ti ti-message-check"></i>Note sent. We\'ll reply by email.');
+    tag.className = 'tag tag-warning'; tag.textContent = 'Changes requested';
+    toast('Your note on VFX02 was sent. (Preview: not saved yet.)');
+  };
+</script>
+</body>
+</html>
