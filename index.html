@@ -3,153 +3,152 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VFX AMP — The AI Harness for Visual Effects</title>
-<meta name="description" content="VFX AMP builds the AI harness for visual effects production — a real, governed pipeline, not ad hoc tools. Proven on Pip's Pond, built by a 20-year CG Supervisor.">
+<title>VFXAmp: VFX amplified, not replaced</title>
+<meta name="description" content="VFXAmp is a VFX studio running on its own harness. The artist makes the calls; everything that works gets kept, tested and reused.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.41.1/dist/tabler-icons.min.css">
+<style>
+  :root {
+    --background: #0A0C0F;
+    --surface1: #14181D; --surface2: #1E232A; --surface3: #2E343D;
+    --border: #1E232A; --border-visible: #434B56;
+    --text1: #F4F6F8; --text2: #818C99; --text3: #5B6472;
+    --accent: #2FB4C4; --accent-subtle: #051A1F; --on-accent: #0A0C0F;
+    --grid-line: rgba(129, 140, 153, 0.09);
+    --glow: rgba(47, 180, 196, 0.20);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--background); color: var(--text1);
+    font-family: "General Sans", -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px; line-height: 1.6;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  a { color: inherit; text-decoration: none; }
+  .wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 40px; }
+
+  header .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .wordmark { font-family: "Archivo", sans-serif; font-weight: 800; font-size: 17px; letter-spacing: 0.04em; display: flex; align-items: center; gap: 10px; }
+  .mark { width: 20px; height: 20px; border: 1.5px solid var(--accent); border-radius: 2px; position: relative; }
+  .mark::after { content: ""; position: absolute; left: 3px; right: 3px; top: 50%; height: 1.5px; background: var(--accent); transform: translateY(-50%); }
+  .header-link { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text2); display: inline-flex; align-items: center; gap: 6px; transition: color 120ms ease-out; }
+  .header-link:hover { color: var(--text1); }
+
+  main { flex: 1; position: relative; overflow: hidden; display: flex; align-items: center; }
+  .grid-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px; background-position: center;
+    mask-image: radial-gradient(ellipse 65% 70% at 50% 55%, black 25%, transparent 85%);
+    -webkit-mask-image: radial-gradient(ellipse 65% 70% at 50% 55%, black 25%, transparent 85%);
+  }
+  .glow {
+    position: absolute; left: 50%; top: 66%; transform: translate(-50%, -50%);
+    width: 460px; height: 200px; pointer-events: none;
+    background: radial-gradient(ellipse at center, var(--glow) 0%, transparent 70%);
+    filter: blur(28px);
+  }
+  .hero { position: relative; z-index: 2; text-align: center; padding: 80px 0 96px; }
+  .kicker { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  h1 {
+    font-family: "Archivo", sans-serif; font-weight: 700;
+    font-size: clamp(44px, 7.5vw, 88px); line-height: 1; letter-spacing: -0.02em;
+    margin: 20px 0 22px;
+  }
+  .sub { font-size: 18px; color: var(--text2); max-width: 520px; margin: 0 auto; }
+
+  /* Chain: plate -> harness -> ARTIST -> learn, with a loop back */
+  .chain { margin: 72px auto 0; width: fit-content; position: relative; }
+  .nodes { display: flex; align-items: center; justify-content: center; }
+  .node { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .node-box {
+    width: 60px; height: 60px; border: 1px solid var(--border-visible); border-radius: 4px;
+    background: var(--surface1); display: flex; align-items: center; justify-content: center;
+    font-size: 24px; color: var(--text2);
+  }
+  .node-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); }
+  .node.artist .node-box { width: 84px; height: 84px; font-size: 34px; border-color: var(--accent); color: var(--accent); background: var(--accent-subtle); }
+  .node.artist .node-label { color: var(--text1); }
+  .link { width: 52px; height: 1px; background: var(--border-visible); margin-bottom: 26px; }
+  .link.lit { background: var(--accent); }
+  .loop { position: absolute; left: 0; right: 0; top: 100%; height: 56px; margin-top: 6px; }
+  .loop svg { width: 100%; height: 100%; overflow: visible; }
+  .loop-caption { margin-top: 64px; font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--text3); }
+  .loop-caption b { color: var(--text2); font-weight: 500; }
+
+  .actions { margin-top: 48px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px;
+    border-radius: 4px; font-size: 14px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+    transition: background 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+  }
+  .btn-primary { background: var(--accent); color: var(--on-accent); }
+  .btn-primary:hover { background: #1C94A4; }
+  .btn-secondary { border: 1px solid var(--border-visible); color: var(--text1); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  footer { border-top: 1px solid var(--border); }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; height: 64px; font-size: 12px; color: var(--text3); }
+  footer .mono { font-family: "IBM Plex Mono", monospace; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 20px; }
+    .link { width: 20px; }
+    .node-box { width: 48px; height: 48px; font-size: 20px; }
+    .node.artist .node-box { width: 66px; height: 66px; font-size: 28px; }
+  }
+</style>
 </head>
 <body>
 
+<header>
+  <div class="wrap">
+    <a class="wordmark" href="/"><span class="mark"></span>VFXAMP</a>
+    <a class="header-link" href="/clients/"><i class="ti ti-lock"></i>Client zone</a>
+  </div>
+</header>
+
 <main>
+  <div class="grid-bg"></div>
+  <div class="glow"></div>
+  <div class="wrap hero">
+    <div class="kicker">VFX production</div>
+    <h1>VFX amplified.<br>Not replaced.</h1>
+    <p class="sub">The artist makes the calls. Everything that works gets kept, tested and reused.</p>
 
-  <nav class="site-nav">
-    <div class="wrap">
-      <a class="nav-logo" href="index.html">VFX AMP</a>
-      <div class="nav-links">
-        <a href="lab.html">Lab</a>
-        <a href="#contact">Contact</a>
+    <div class="chain" aria-label="Plate, harness, artist, learn, and back to the harness">
+      <div class="nodes">
+        <div class="node"><div class="node-box"><i class="ti ti-movie"></i></div><div class="node-label">Plate</div></div>
+        <div class="link lit"></div>
+        <div class="node"><div class="node-box"><i class="ti ti-wave-sine"></i></div><div class="node-label">Harness</div></div>
+        <div class="link lit"></div>
+        <div class="node artist"><div class="node-box"><i class="ti ti-user"></i></div><div class="node-label">Artist</div></div>
+        <div class="link lit"></div>
+        <div class="node"><div class="node-box"><i class="ti ti-refresh"></i></div><div class="node-label">Learn</div></div>
       </div>
-    </div>
-  </nav>
-
-  <section class="hero">
-    <div class="wrap reveal" id="hero-content">
-      <p class="kicker">VFX AI Harness</p>
-      <h1>VFX AMP</h1>
-      <p class="hero-lede">
-        An AI harness for visual effects production — the orchestration layer
-        that turns scattered AI experiments into a real, repeatable pipeline.
-        Built from twenty years inside VFX production, not outside it.
-      </p>
-      <div class="btn-row">
-        <a class="btn btn-fill" href="#proof">See It In Action &rarr;</a>
-        <a class="btn btn-outline" href="#contact">Get in Touch &rarr;</a>
+      <div class="loop" aria-hidden="true">
+        <svg viewBox="0 0 100 20" preserveAspectRatio="none">
+          <path d="M 88 0 L 88 14 L 38 14 L 38 0" fill="none" stroke="#2FB4C4" stroke-width="0.4" vector-effect="non-scaling-stroke" stroke-dasharray="3 3" stroke-linecap="round"/>
+        </svg>
       </div>
+      <div class="loop-caption">worked once &rarr; <b>tested</b> &rarr; <b>kept</b> &rarr; tried first next time</div>
     </div>
-  </section>
 
-  <section class="block">
-    <div class="wrap reveal">
-      <h2>What It Is</h2>
-      <p class="lede">The gap isn't access to AI. It's structure.</p>
-      <p class="body-text">
-        Most studios are living the same story: artists experimenting with generative
-        tools one by one, nothing repeatable, nothing governed, nothing that survives
-        contact with an NDA. VFX AMP is the harness that closes that gap — an
-        orchestration layer that drives generation tooling (Comfy, Houdini, and more)
-        through a real, structured pipeline, with an <strong>air-gapped option</strong>
-        for anything that can't leave the building.
-      </p>
-      <p class="body-text">
-        It's not a replacement for craft or judgement. It's the thing that clears the
-        mechanical work out from under a team so the senior eyes on a show can spend
-        their time where it actually matters.
-      </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="mailto:hello@vfxamp.com">Get in touch <i class="ti ti-arrow-right"></i></a>
     </div>
-  </section>
-
-  <section class="block" id="proof">
-    <div class="wrap reveal">
-      <h2>Proof of Concept</h2>
-      <p class="lede">Pip's Pond — Mark II of the pipeline.</p>
-      <div class="proof-grid">
-        <div>
-          <p class="body-text">
-            Pip's Pond is the live testbed: a full animated short-form production run
-            end to end through the harness — character, environment, shot generation,
-            all orchestrated rather than hand-cranked one prompt at a time.
-          </p>
-          <p class="body-text">
-            Results from that work, and everything that follows it, get published as
-            they happen on the <a href="lab.html">Lab</a> — the ongoing public record
-            of what the harness actually produces.
-          </p>
-          <a class="btn btn-outline" href="lab.html">Visit the Lab &rarr;</a>
-        </div>
-        <div>
-          <img src="media/pip-harness-output.jpg" alt="Character generated through the VFX AMP harness, from the Pip's Pond production run">
-          <p class="proof-caption">One output from the harness — generated and orchestrated, not hand-prompted shot by shot.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="block">
-    <div class="wrap reveal">
-      <h2>The Offer</h2>
-      <p class="lede">Harness access and licensing, by subscription.</p>
-      <div class="offer-grid">
-        <div class="offer-card">
-          <p class="offer-tag">Harness Access &amp; Licensing</p>
-          <h3>Subscription</h3>
-          <p>
-            Ongoing access to the pipeline itself — the orchestration layer, not
-            just a bundle of disconnected tools — with licensing covered as part
-            of the subscription. Built for studios who want a real production
-            asset, not another pilot that never scales.
-          </p>
-        </div>
-        <div class="offer-card">
-          <p class="offer-tag">Onboarding</p>
-          <h3>Training</h3>
-          <p>
-            Hands-on training to get a team actually running on the harness —
-            pitched at the level of the room, from artists picking it up for the
-            first time to leads who need to supervise it on a live show.
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="contact block" id="contact">
-    <div class="wrap reveal">
-      <h2>Get in Touch</h2>
-      <p class="lede">Early access and studio enquiries.</p>
-      <!-- TODO: confirm the real contact address for VFX AMP before this goes live. -->
-      <a class="btn btn-fill" href="mailto:hello@vfxamp.com">Get in Touch</a>
-    </div>
-  </section>
-
+  </div>
 </main>
 
-<footer class="site-footer">
-  <div class="wrap">
-    <p>VFX AMP — the AI harness for visual effects.</p>
-    <a href="https://i3dc.co.uk" target="_blank" rel="noopener">i3dc.co.uk &rarr;</a>
-  </div>
+<footer>
+  <div class="wrap"><span>&copy; 2026 VFXAmp</span><span class="mono">vfxamp.com</span></div>
 </footer>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    var targets = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window)) {
-      targets.forEach(function (el) { el.classList.add('is-visible'); });
-      return;
-    }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.15 });
-    targets.forEach(function (el) { io.observe(el); });
-  });
-</script>
 
 </body>
 </html>
