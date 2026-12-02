@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client zone: VFXAmp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.41.1/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="zone.css">
+<style>
+  body { display: flex; flex-direction: column; }
+  .center { flex: 1; display: flex; align-items: center; justify-content: center; padding: 64px 20px; position: relative; overflow: hidden; }
+  .grid-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(rgba(129,140,153,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(129,140,153,0.08) 1px, transparent 1px);
+    background-size: 48px 48px; background-position: center;
+    mask-image: radial-gradient(ellipse 50% 60% at 50% 50%, black 20%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 50% 60% at 50% 50%, black 20%, transparent 80%);
+  }
+  .card { position: relative; width: 100%; max-width: 420px; background: var(--surface1); border: 1px solid var(--border-visible); border-radius: 8px; padding: 36px; }
+  .card h1 { font-family: "Archivo", sans-serif; font-size: 28px; font-weight: 700; margin: 12px 0 8px; }
+  .card p { color: var(--text2); font-size: 14px; margin: 0 0 28px; }
+  .step { display: none; }
+  .step.active { display: block; }
+  .code-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 20px; }
+  .code-row .input { text-align: center; font-family: "IBM Plex Mono", monospace; font-size: 20px; padding: 0; height: 52px; }
+  .full { width: 100%; margin-top: 16px; }
+  .fine { margin-top: 20px; font-size: 12px; color: var(--text3); display: flex; gap: 8px; align-items: flex-start; }
+  .fine i { font-size: 14px; margin-top: 1px; }
+  .zones { display: flex; flex-direction: column; gap: 10px; }
+  .zone-link { display: flex; align-items: center; gap: 14px; padding: 16px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface2); transition: border-color 120ms ease-out; }
+  .zone-link:hover { border-color: var(--accent); }
+  .zone-link i.lead { font-size: 22px; color: var(--accent); }
+  .zone-link .zt { font-size: 15px; color: var(--text1); }
+  .zone-link .zs { font-size: 12px; color: var(--text3); }
+  .zone-link .ti-chevron-right { margin-left: auto; color: var(--text3); }
+  .back { margin-top: 16px; font-size: 13px; color: var(--text3); background: none; border: none; cursor: pointer; font-family: inherit; padding: 0; }
+  .back:hover { color: var(--text1); }
+</style>
+</head>
+<body>
+
+<div class="demo-flag"><b>Demo</b>Design mockup. No real client material, no real sign-in.</div>
+
+<header class="zbar">
+  <div class="wrap">
+    <a class="wordmark" href="../"><span class="mark"></span>VFXAMP</a>
+    <span class="label">Client zone</span>
+  </div>
+</header>
+
+<div class="center">
+  <div class="grid-bg"></div>
+  <div class="card">
+
+    <div class="step active" id="s-email">
+      <div class="label accent">Sign in</div>
+      <h1>Your client zone</h1>
+      <p>Enter the email address we have on file. We'll send you a one-time code. There's no password to remember.</p>
+      <label class="field-label" for="email">Email</label>
+      <input class="input" id="email" type="email" placeholder="you@studio.com" value="client@example.com">
+      <button class="btn btn-primary full" id="send">Send code <i class="ti ti-arrow-right"></i></button>
+      <div class="fine"><i class="ti ti-lock"></i>Only addresses we've invited can sign in. Each client sees their own projects and nothing else.</div>
+    </div>
+
+    <div class="step" id="s-code">
+      <div class="label accent">Check your email</div>
+      <h1>Enter your code</h1>
+      <p>We sent a six-digit code to <span class="mono" id="sent-to">client@example.com</span>. It expires in 10 minutes.</p>
+      <div class="code-row">
+        <input class="input" maxlength="1" value="4"><input class="input" maxlength="1" value="8"><input class="input" maxlength="1" value="2">
+        <input class="input" maxlength="1" value="9"><input class="input" maxlength="1" value="1"><input class="input" maxlength="1" value="6">
+      </div>
+      <button class="btn btn-primary full" id="verify">Verify <i class="ti ti-arrow-right"></i></button>
+      <button class="back" id="back1"><i class="ti ti-arrow-left"></i> Use a different email</button>
+    </div>
+
+    <div class="step" id="s-zones">
+      <div class="label accent">Signed in</div>
+      <h1>Your projects</h1>
+      <p>Demo: both zone types are shown here. A real client sees only their own.</p>
+      <div class="zones">
+        <a class="zone-link" href="script/">
+          <i class="ti ti-script lead"></i>
+          <div><div class="zt">Script breakdown</div><div class="zs">Feature film &middot; pre-bid approach</div></div>
+          <i class="ti ti-chevron-right"></i>
+        </a>
+        <a class="zone-link" href="shots/">
+          <i class="ti ti-movie lead"></i>
+          <div><div class="zt">Shot review</div><div class="zs">2 shots &middot; background removal</div></div>
+          <i class="ti ti-chevron-right"></i>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const show = id => { document.querySelectorAll('.step').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); };
+  document.getElementById('send').onclick = () => {
+    document.getElementById('sent-to').textContent = document.getElementById('email').value || 'client@example.com';
+    show('s-code');
+  };
+  document.getElementById('verify').onclick = () => show('s-zones');
+  document.getElementById('back1').onclick = () => show('s-email');
+</script>
+</body>
+</html>

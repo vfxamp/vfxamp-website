@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Script breakdown: VFXAmp client zone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.41.1/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../zone.css">
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 300px; gap: 32px; margin-top: 32px; align-items: start; }
+  .side { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .side .panel { padding: 20px; }
+  .stat-row { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text2); }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row .mono { color: var(--text1); }
+  .dl { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .dl:last-child { border-bottom: none; }
+  .dl i.lead { font-size: 20px; color: var(--text2); }
+  .dl .dt { font-size: 14px; color: var(--text1); }
+  .dl .ds { font-size: 12px; color: var(--text3); }
+  .dl .btn { margin-left: auto; }
+
+  .toolbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap; }
+  .filters { display: flex; gap: 6px; }
+  .filter { height: 30px; padding: 0 12px; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--text2); font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+  .filter:hover { color: var(--text1); }
+  .filter.on { background: var(--accent-subtle); border-color: var(--accent); color: var(--accent); }
+
+  .scene { border-bottom: 1px solid var(--border); }
+  .scene:last-child { border-bottom: none; }
+  .scene-head { display: grid; grid-template-columns: 56px 1fr auto auto 24px; gap: 16px; align-items: center; padding: 16px 20px; cursor: pointer; transition: background 120ms ease-out; }
+  .scene-head:hover { background: var(--surface2); }
+  .scene.open .scene-head { background: var(--surface2); box-shadow: inset 2px 0 0 var(--accent); }
+  .scene-num { font-family: "IBM Plex Mono", monospace; font-size: 13px; color: var(--text3); }
+  .scene-slug { font-size: 14px; color: var(--text1); font-weight: 500; }
+  .scene-shots { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--text3); }
+  .scene.has-note .scene-num { color: var(--accent); }
+  .scene.has-note .scene-num::after { content: " \2022"; }
+  .chev { color: var(--text3); transition: transform 180ms ease-out; }
+  .scene.open .chev { transform: rotate(180deg); }
+  .scene-body { display: none; padding: 4px 20px 24px 92px; }
+  .scene.open .scene-body { display: block; }
+  .approach { font-size: 14px; color: var(--text2); margin: 0 0 6px; }
+  .approach-list { list-style: none; padding: 0; margin: 0 0 20px; display: flex; flex-direction: column; gap: 6px; }
+  .approach-list li { font-size: 14px; color: var(--text2); display: flex; gap: 8px; }
+  .approach-list li::before { content: ""; width: 4px; height: 4px; background: var(--accent); margin-top: 10px; flex-shrink: 0; }
+  .note-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; align-items: center; }
+  .saved-msg { font-size: 12px; color: var(--success); margin-right: auto; opacity: 0; transition: opacity 180ms ease-out; display: flex; align-items: center; gap: 6px; }
+  .saved-msg.show { opacity: 1; }
+
+  .general { margin-top: 32px; padding: 24px; }
+  .general h2 { font-family: "Archivo", sans-serif; font-size: 20px; font-weight: 600; margin: 0 0 6px; }
+  .general p { font-size: 14px; color: var(--text2); margin: 0 0 16px; }
+  .submit-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 16px; flex-wrap: wrap; }
+  .submit-row .hint { font-size: 13px; color: var(--text3); }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .side { position: static; }
+    .scene-head { grid-template-columns: 44px 1fr 24px; }
+    .scene-head .tag, .scene-head .scene-shots { display: none; }
+    .scene-body { padding-left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-flag"><b>Demo</b>Invented script and scenes. No real client material.</div>
+
+<header class="zbar">
+  <div class="wrap">
+    <a class="wordmark" href="../"><span class="mark"></span>VFXAMP</a>
+    <div class="zbar-right"><span class="who">client@example.com</span><span class="avatar">CL</span><a class="signout" href="../">Sign out</a></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="phead">
+    <div class="crumb"><a href="../">Your projects</a> / Script breakdown</div>
+    <h1>Halcyon Drift: VFX breakdown</h1>
+    <p>Our first pass at how each scene's visual effects could be approached. This is a discussion before bidding. Costs come later, so nothing here needs signing off. Add notes on any scene, or send general feedback below.</p>
+    <div class="phead-meta">
+      <span class="meta">Status <span class="tag tag-info">Awaiting your notes</span></span>
+      <span class="meta">Version <b class="mono">v002</b></span>
+      <span class="meta">Updated <b class="mono">02 Dec 2026</b></span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="panel">
+        <div class="toolbar">
+          <span class="label">Scenes</span>
+          <div class="filters">
+            <button class="filter on" data-f="all">All</button>
+            <button class="filter" data-f="heavy">Heavy</button>
+            <button class="filter" data-f="noted">With your notes</button>
+          </div>
+        </div>
+        <div id="scenes"></div>
+      </div>
+
+      <div class="panel general">
+        <h2>General feedback</h2>
+        <p>Anything that applies to the whole film: overall approach, priorities, things we've missed.</p>
+        <textarea class="input" id="general" placeholder="Your thoughts on the overall approach..."></textarea>
+        <div class="submit-row">
+          <span class="hint" id="note-count">0 scene notes so far</span>
+          <button class="btn btn-primary" id="send-all"><i class="ti ti-send"></i>Send notes to VFXAmp</button>
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="panel">
+        <div class="label" style="margin-bottom:8px">At a glance</div>
+        <div class="stat-row">Scenes <span class="mono">12</span></div>
+        <div class="stat-row">With VFX <span class="mono">9</span></div>
+        <div class="stat-row">Estimated shots <span class="mono">~146</span></div>
+        <div class="stat-row">Heavy scenes <span class="mono">4</span></div>
+      </div>
+      <div class="panel">
+        <div class="label" style="margin-bottom:4px">Downloads</div>
+        <div class="dl"><i class="ti ti-file-type-pdf lead"></i><div><div class="dt">Breakdown PDF</div><div class="ds">With note fields per scene</div></div><button class="btn btn-secondary btn-sm" id="dl-pdf"><i class="ti ti-download"></i></button></div>
+        <div class="dl"><i class="ti ti-table lead"></i><div><div class="dt">Spreadsheet</div><div class="ds">For your budgeting tool. Coming soon</div></div><button class="btn btn-secondary btn-sm" disabled><i class="ti ti-download"></i></button></div>
+      </div>
+      <div class="panel">
+        <div class="label" style="margin-bottom:8px">Your contact</div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <span class="avatar" style="width:36px;height:36px">IW</span>
+          <div><div style="font-size:14px">Ian Ward</div><div style="font-size:12px;color:var(--text3)">VFX Supervisor</div></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<footer class="zfoot"><div class="wrap"><span>&copy; 2026 VFXAmp</span><span class="mono">Private client zone</span></div></footer>
+
+<div class="toast" id="toast"><i class="ti ti-circle-check"></i><span id="toast-text"></span></div>
+
+<script>
+  const scenes = [
+    { n: '001', slug: 'EXT. ORBITAL DOCK - NIGHT', level: 'heavy', shots: 22, summary: 'Full CG environment around a practical cockpit set.', items: ['CG dock and station exterior, built once and reused in 007 and 011', 'Cockpit glass reflections added in comp', 'Hero ship flyby: animation plus FX thruster trails'] },
+    { n: '002', slug: 'INT. CREW QUARTERS - CONTINUOUS', level: 'light', shots: 6, summary: 'Mostly in-camera. Window replacement only.', items: ['Starfield and planet plate through the porthole', 'Screen inserts on two monitors'] },
+    { n: '003', slug: 'INT. MESS HALL - DAY', level: 'none', shots: 0, summary: 'No VFX expected.', items: [] },
+    { n: '004', slug: 'EXT. ICE PLANET SURFACE - DAY', level: 'heavy', shots: 31, summary: 'Set extension on a partial practical set, with weather throughout.', items: ['Digital matte painting for the horizon and mountains', 'Blowing snow FX layered over the plates', 'Crowd of six suited figures, doubled from two actors'] },
+    { n: '005', slug: 'INT. AIRLOCK - CONTINUOUS', level: 'medium', shots: 9, summary: 'Depressurisation effect and frost growth.', items: ['Frost growth on glass as an FX simulation', 'Breath vapour enhanced in comp'] },
+    { n: '006', slug: 'EXT. CRATER RIM - DUSK', level: 'medium', shots: 12, summary: 'Sky replacement and a distant CG beacon.', items: ['Sky replacement across all angles, one approved look', 'Beacon light: CG with practical interactive light on set'] },
+    { n: '007', slug: 'EXT. ORBITAL DOCK - DAY', level: 'medium', shots: 14, summary: 'Reuses the dock asset from 001 in daylight.', items: ['Relight the 001 dock asset for daylight', 'Two new hero angles'] },
+    { n: '008', slug: 'INT. BRIDGE - NIGHT', level: 'light', shots: 8, summary: 'Screen graphics and minor cleanup.', items: ['Holographic display inserts', 'Rig removal on two shots'] },
+    { n: '009', slug: 'INT. CORRIDOR - NIGHT', level: 'none', shots: 0, summary: 'No VFX expected.', items: [] },
+    { n: '010', slug: 'EXT. ICE PLANET - STORM - NIGHT', level: 'heavy', shots: 27, summary: 'The film\'s biggest sequence: storm, collapse and rescue.', items: ['Storm and blowing ice FX', 'Ice shelf collapse: destruction simulation', 'Digital double for the fall, about 3 seconds'] },
+    { n: '011', slug: 'EXT. ORBITAL DOCK - LAUNCH', level: 'heavy', shots: 17, summary: 'Launch sequence reusing the dock and ship assets.', items: ['Engine ignition FX', 'Camera-shake plates matched in comp'] },
+    { n: '012', slug: 'INT. COCKPIT - ENDING', level: 'none', shots: 0, summary: 'No VFX expected.', items: [] },
+  ];
+  const levelTag = { heavy: '<span class="tag tag-warning">Heavy</span>', medium: '<span class="tag tag-info">Medium</span>', light: '<span class="tag tag-neutral">Light</span>', none: '<span class="tag tag-neutral">No VFX</span>' };
+  const wrap = document.getElementById('scenes');
+  scenes.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'scene'; el.dataset.level = s.level;
+    el.innerHTML = `
+      <div class="scene-head">
+        <span class="scene-num">${s.n}</span>
+        <span class="scene-slug">${s.slug}</span>
+        <span class="scene-shots">${s.shots ? '~' + s.shots + ' shots' : ''}</span>
+        ${levelTag[s.level]}
+        <i class="ti ti-chevron-down chev"></i>
+      </div>
+      <div class="scene-body">
+        <p class="approach">${s.summary}</p>
+        ${s.items.length ? '<ul class="approach-list">' + s.items.map(i => `<li>${i}</li>`).join('') + '</ul>' : ''}
+        <label class="field-label">Your notes on scene ${s.n}</label>
+        <textarea class="input note" placeholder="Agree, disagree, questions, anything we've missed..."></textarea>
+        <div class="note-actions">
+          <span class="saved-msg"><i class="ti ti-check"></i>Saved</span>
+          <button class="btn btn-secondary btn-sm save">Save note</button>
+        </div>
+      </div>`;
+    el.querySelector('.scene-head').onclick = () => el.classList.toggle('open');
+    el.querySelector('.save').onclick = () => {
+      const has = el.querySelector('.note').value.trim().length > 0;
+      el.classList.toggle('has-note', has);
+      const m = el.querySelector('.saved-msg');
+      m.innerHTML = has ? '<i class="ti ti-check"></i>Saved' : '<i class="ti ti-check"></i>Note cleared';
+      m.classList.add('show'); setTimeout(() => m.classList.remove('show'), 1800);
+      updateCount();
+    };
+    wrap.appendChild(el);
+  });
+  function updateCount() {
+    const n = document.querySelectorAll('.scene.has-note').length;
+    document.getElementById('note-count').textContent = n + ' scene note' + (n === 1 ? '' : 's') + ' so far';
+  }
+  document.querySelectorAll('.filter').forEach(f => f.onclick = () => {
+    document.querySelectorAll('.filter').forEach(x => x.classList.remove('on')); f.classList.add('on');
+    document.querySelectorAll('.scene').forEach(s => {
+      const show = f.dataset.f === 'all' || (f.dataset.f === 'heavy' && s.dataset.level === 'heavy') || (f.dataset.f === 'noted' && s.classList.contains('has-note'));
+      s.style.display = show ? '' : 'none';
+    });
+  });
+  const toast = (msg) => { const t = document.getElementById('toast'); document.getElementById('toast-text').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); };
+  document.getElementById('dl-pdf').onclick = () => toast('Demo: the real zone would download the breakdown PDF.');
+  document.getElementById('send-all').onclick = () => {
+    const n = document.querySelectorAll('.scene.has-note').length;
+    const g = document.getElementById('general').value.trim() ? ' and general feedback' : '';
+    toast(`Sent ${n} scene note${n === 1 ? '' : 's'}${g} to VFXAmp. Ian will reply by email.`);
+  };
+</script>
+</body>
+</html>

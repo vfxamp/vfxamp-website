@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shot review: VFXAmp client zone</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.41.1/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="../zone.css">
+<style>
+  .shots { display: flex; flex-direction: column; gap: 32px; margin-top: 32px; }
+  .shot { overflow: hidden; }
+  .shot-head { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .shot-code { font-family: "IBM Plex Mono", monospace; font-size: 14px; color: var(--text1); }
+  .shot-title { font-size: 15px; color: var(--text2); }
+  .shot-head .spacer { flex: 1; }
+  .view-toggle { display: flex; border: 1px solid var(--border-visible); border-radius: 4px; overflow: hidden; }
+  .view-toggle button { height: 30px; padding: 0 12px; background: transparent; border: none; color: var(--text2); font-family: inherit; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+  .view-toggle button + button { border-left: 1px solid var(--border-visible); }
+  .view-toggle button.on { background: var(--surface3); color: var(--text1); }
+
+  /* Viewer: dummy frames stand in for plate / final video */
+  .viewer { position: relative; aspect-ratio: 16 / 9; background: #000; overflow: hidden; user-select: none; }
+  .frame { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 16px; }
+  .frame-plate {
+    background:
+      radial-gradient(ellipse 22% 38% at 58% 62%, rgba(40,32,28,0.95), transparent 70%),
+      linear-gradient(180deg, #3a3f46 0%, #2a2d31 45%, #1d1b19 46%, #2b2622 100%);
+  }
+  .frame-final {
+    background: linear-gradient(180deg, #3a3f46 0%, #2a2d31 45%, #1d1b19 46%, #2b2622 100%);
+  }
+  .frame-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; background: rgba(10,12,15,0.75); color: var(--text1); padding: 4px 8px; border-radius: 2px; }
+  .frame-final .frame-label { margin-left: auto; }
+  .frame-note { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); font-family: "IBM Plex Mono", monospace; font-size: 12px; color: rgba(244,246,248,0.5); }
+  .wipe .frame-final { clip-path: inset(0 0 0 var(--pos, 50%)); }
+  .wipe-line { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 2px; background: var(--accent); transform: translateX(-1px); pointer-events: none; }
+  .wipe-handle { position: absolute; top: 50%; left: var(--pos, 50%); transform: translate(-50%, -50%); width: 32px; height: 32px; border-radius: 4px; background: var(--accent); color: var(--on-accent); display: flex; align-items: center; justify-content: center; font-size: 18px; pointer-events: none; }
+  .wipe-range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+  .side { display: none; grid-template-columns: 1fr 1fr; gap: 2px; background: var(--border); }
+  .side .cell { position: relative; aspect-ratio: 16 / 9; }
+  .shot.mode-side .viewer { display: none; }
+  .shot.mode-side .side { display: grid; }
+
+  .transport { display: flex; align-items: center; gap: 14px; padding: 12px 20px; border-bottom: 1px solid var(--border); background: var(--surface2); }
+  .transport button { background: none; border: none; color: var(--text1); font-size: 18px; cursor: pointer; padding: 0; display: flex; }
+  .scrub { flex: 1; height: 4px; background: var(--surface3); border-radius: 2px; position: relative; }
+  .scrub span { position: absolute; left: 0; top: 0; bottom: 0; width: 38%; background: var(--accent); border-radius: 2px; }
+  .tc { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--text2); }
+
+  .shot-foot { display: grid; grid-template-columns: 1fr auto; gap: 24px; padding: 20px; align-items: start; }
+  .specs { display: flex; gap: 24px; flex-wrap: wrap; font-size: 13px; color: var(--text3); }
+  .specs b { color: var(--text1); font-weight: 400; font-family: "IBM Plex Mono", monospace; }
+  .decide { display: flex; gap: 8px; }
+  .note-area { grid-column: 1 / -1; display: none; }
+  .shot.noting .note-area { display: block; }
+  .note-area .row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+  .verdict { grid-column: 1 / -1; display: none; align-items: center; gap: 10px; font-size: 14px; padding: 12px 16px; border-radius: 4px; }
+  .verdict.show { display: flex; }
+  .verdict.ok { background: var(--success-bg); color: var(--success); }
+  .verdict.note { background: var(--accent-subtle); color: var(--accent); }
+  .verdict .undo { margin-left: auto; background: none; border: none; color: inherit; font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; opacity: 0.8; }
+
+  .coming { aspect-ratio: 16 / 9; background: var(--surface2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--text3); text-align: center; padding: 24px;
+    background-image: linear-gradient(rgba(129,140,153,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(129,140,153,0.06) 1px, transparent 1px); background-size: 32px 32px; }
+  .coming i { font-size: 32px; }
+  .coming .ct { font-size: 16px; color: var(--text2); }
+  .coming .cs { font-size: 13px; }
+
+  @media (max-width: 720px) {
+    .shot-foot { grid-template-columns: 1fr; }
+    .side { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-flag"><b>Demo</b>Placeholder frames stand in for the real footage.</div>
+
+<header class="zbar">
+  <div class="wrap">
+    <a class="wordmark" href="../"><span class="mark"></span>VFXAMP</a>
+    <div class="zbar-right"><span class="who">client@example.com</span><span class="avatar">CL</span><a class="signout" href="../">Sign out</a></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="phead">
+    <div class="crumb"><a href="../">Your projects</a> / Shot review</div>
+    <h1>Background figure removal</h1>
+    <p>Your shots, each shown against its original plate. Drag across the frame to compare. Approve a shot when you're happy, or leave a note and we'll pick it up.</p>
+    <div class="phead-meta">
+      <span class="meta">Shots <b class="mono">2</b></span>
+      <span class="meta">Ready to review <b class="mono" id="ready">1</b></span>
+      <span class="meta">Approved <b class="mono" id="approved">0</b></span>
+    </div>
+  </div>
+
+  <div class="shots">
+
+    <div class="panel shot" id="vfx02">
+      <div class="shot-head">
+        <span class="shot-code">VFX02</span>
+        <span class="shot-title">Man in restaurant</span>
+        <span class="tag tag-info" id="vfx02-tag">Ready for review</span>
+        <span class="spacer"></span>
+        <div class="view-toggle">
+          <button class="on" data-mode="wipe">Wipe</button>
+          <button data-mode="side">Side by side</button>
+        </div>
+      </div>
+      <div class="viewer wipe" style="--pos:50%">
+        <div class="frame frame-plate"><span class="frame-label">Plate</span></div>
+        <div class="frame frame-final"><span class="frame-label">Final</span></div>
+        <span class="frame-note">placeholder frame</span>
+        <div class="wipe-line"></div>
+        <div class="wipe-handle"><i class="ti ti-arrows-horizontal"></i></div>
+        <input class="wipe-range" type="range" min="0" max="100" value="50" aria-label="Compare plate and final">
+      </div>
+      <div class="side">
+        <div class="cell frame frame-plate"><span class="frame-label">Plate</span></div>
+        <div class="cell frame frame-final"><span class="frame-label">Final</span></div>
+      </div>
+      <div class="transport">
+        <button aria-label="Play"><i class="ti ti-player-play-filled"></i></button>
+        <div class="scrub"><span></span></div>
+        <span class="tc">00:03:08 / 00:08:18</span>
+      </div>
+      <div class="shot-foot">
+        <div class="specs">
+          <span>Frames <b>210</b></span>
+          <span>Resolution <b>3200&times;1800</b></span>
+          <span>Delivery <b>ProRes</b></span>
+        </div>
+        <div class="decide">
+          <button class="btn btn-secondary btn-sm dl"><i class="ti ti-download"></i>Download ProRes</button>
+          <button class="btn btn-secondary btn-sm note-btn"><i class="ti ti-message"></i>Add note</button>
+          <button class="btn btn-primary btn-sm approve"><i class="ti ti-check"></i>Approve</button>
+        </div>
+        <div class="note-area">
+          <label class="field-label">Your note on VFX02</label>
+          <textarea class="input" placeholder="What would you like changed? Frame numbers help."></textarea>
+          <div class="row">
+            <button class="btn btn-ghost btn-sm cancel">Cancel</button>
+            <button class="btn btn-primary btn-sm send-note"><i class="ti ti-send"></i>Send note</button>
+          </div>
+        </div>
+        <div class="verdict"></div>
+      </div>
+    </div>
+
+    <div class="panel shot" id="vfx01">
+      <div class="shot-head">
+        <span class="shot-code">VFX01</span>
+        <span class="shot-title">Background replacement</span>
+        <span class="tag tag-neutral">In progress</span>
+      </div>
+      <div class="coming">
+        <i class="ti ti-hourglass"></i>
+        <div class="ct">Final coming soon</div>
+        <div class="cs">We're finishing the last revision. You'll get an email when it's ready to review.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="zfoot"><div class="wrap"><span>&copy; 2026 VFXAmp</span><span class="mono">Private client zone</span></div></footer>
+
+<div class="toast" id="toast"><i class="ti ti-circle-check"></i><span id="toast-text"></span></div>
+
+<script>
+  const toast = (msg) => { const t = document.getElementById('toast'); document.getElementById('toast-text').textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); };
+  const shot = document.getElementById('vfx02');
+  const viewer = shot.querySelector('.viewer');
+  shot.querySelector('.wipe-range').addEventListener('input', e => viewer.style.setProperty('--pos', e.target.value + '%'));
+  shot.querySelectorAll('.view-toggle button').forEach(b => b.onclick = () => {
+    shot.querySelectorAll('.view-toggle button').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    shot.classList.toggle('mode-side', b.dataset.mode === 'side');
+  });
+  const verdict = shot.querySelector('.verdict');
+  const tag = document.getElementById('vfx02-tag');
+  const setVerdict = (kind, html) => {
+    verdict.className = 'verdict show ' + kind;
+    verdict.innerHTML = html + '<button class="undo">Undo</button>';
+    shot.querySelector('.decide').style.display = 'none';
+    shot.classList.remove('noting');
+    verdict.querySelector('.undo').onclick = () => {
+      verdict.className = 'verdict'; shot.querySelector('.decide').style.display = '';
+      tag.className = 'tag tag-info'; tag.textContent = 'Ready for review';
+      document.getElementById('approved').textContent = '0';
+    };
+  };
+  shot.querySelector('.approve').onclick = () => {
+    setVerdict('ok', '<i class="ti ti-circle-check"></i>You approved VFX02. Thank you.');
+    tag.className = 'tag tag-success'; tag.textContent = 'Approved';
+    document.getElementById('approved').textContent = '1';
+    toast('VFX02 approved. We\'ve been notified.');
+  };
+  shot.querySelector('.note-btn').onclick = () => { shot.classList.add('noting'); shot.querySelector('textarea').focus(); };
+  shot.querySelector('.cancel').onclick = () => shot.classList.remove('noting');
+  shot.querySelector('.send-note').onclick = () => {
+    const txt = shot.querySelector('textarea').value.trim();
+    if (!txt) { shot.querySelector('textarea').focus(); toast('Add a note first, then send.'); return; }
+    setVerdict('note', '<i class="ti ti-message-check"></i>Note sent. We\'ll reply by email.');
+    tag.className = 'tag tag-warning'; tag.textContent = 'Changes requested';
+    toast('Your note on VFX02 was sent.');
+  };
+  shot.querySelector('.dl').onclick = () => toast('Demo: the real zone would download the ProRes (844 MB).');
+  shot.querySelector('.transport button').onclick = () => toast('Demo: the real zone plays the shot here.');
+</script>
+</body>
+</html>
