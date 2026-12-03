@@ -1,0 +1,10 @@
+# Files that go to the public deploy (Cloudflare static assets). One path per line.
+# Anything not listed here is never deployed. Deliberately NOT listed:
+#   clients/index.html   mock sign-in (Cloudflare Access does real sign-in; the Worker redirects /clients/)
+#   clients/script/      dummy demo zone
+#   clients/shots/       dummy demo zone
+#   clients/*/media/     client footage lives in private R2, served by the Worker after an identity check
+#   clients/access.json, HANDOFF.md, server/, data/, deploy/
+index.html
+clients/zone.css
+clients/ed/index.html

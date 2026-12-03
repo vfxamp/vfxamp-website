@@ -1,0 +1,4 @@
+{
+  "_comment": "Client zones and the shots each one may record events against. No emails here: who may enter a zone lives in clients/access.json locally and in the ZONE_ACCESS secret on Cloudflare.",
+  "ed": { "shots": ["VFX01", "VFX02"] }
+}

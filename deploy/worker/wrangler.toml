@@ -1,0 +1,41 @@
+# vfxamp.com: static site + private client zones. DRAFT, not deployed.
+# Values marked REPLACE are filled in at go-live (see deploy/README.md).
+name = "vfxamp-website"
+main = "src/index.js"
+compatibility_date = "2026-11-15"
+workers_dev = false
+
+routes = [
+  { pattern = "vfxamp.com", custom_domain = true },
+  { pattern = "www.vfxamp.com", custom_domain = true },
+]
+
+[assets]
+directory = "../../dist"          # built by deploy/build.py from deploy/manifest.txt only
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+run_worker_first = ["/clients", "/clients/*", "/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vfxamp-zones"
+database_id = "REPLACE_AFTER_d1_create"
+
+[[r2_buckets]]
+binding = "MEDIA"                 # private bucket, no public URL; Worker serves it after the identity check
+bucket_name = "vfxamp-client-media"
+
+# Email to Ian when a client approves or leaves a note. Needs Email Routing on vfxamp.com
+# and Ian's address verified as a destination. The email never includes the note text.
+[[send_email]]
+name = "NOTIFY"
+destination_address = "REPLACE_IAN_VERIFIED_ADDRESS"
+
+[vars]
+ACCESS_TEAM_DOMAIN = "REPLACE.cloudflareaccess.com"
+NOTIFY_FROM = "zones@vfxamp.com"
+
+# Secrets (wrangler secret put, never in git):
+#   ACCESS_AUD   Application Audience tag of the "VFXAmp client zones" Access app
+#   ZONE_ACCESS  JSON, e.g. {"ed": ["ed's email", "ian's email"]}
+#   NOTIFY_TO    Ian's verified address (same as destination_address above)

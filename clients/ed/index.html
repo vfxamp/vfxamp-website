@@ -71,6 +71,13 @@
   .verdict.note { background: var(--accent-subtle); color: var(--accent); }
   .verdict .undo { margin-left: auto; background: none; border: none; color: inherit; font-family: inherit; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
 
+  .notes { grid-column: 1 / -1; }
+  .notes-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .notes-list li { border: 1px solid var(--border); border-radius: 4px; background: var(--surface2); padding: 12px 14px; }
+  .notes-list .nmeta { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--text3); margin-bottom: 4px; }
+  .notes-list .nbody { font-size: 14px; color: var(--text1); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .verdict .undo:disabled, .btn:disabled { opacity: 0.5; cursor: default; }
+
   .coming { aspect-ratio: 16 / 9; background: var(--surface2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--text3); text-align: center; padding: 24px;
     background-image: linear-gradient(rgba(129,140,153,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(129,140,153,0.06) 1px, transparent 1px); background-size: 32px 32px; }
   .coming i { font-size: 32px; }
@@ -86,7 +93,7 @@
 </head>
 <body>
 
-<div class="demo-flag"><b>Preview</b>Not online yet. Approvals and notes aren't saved yet.</div>
+<div class="demo-flag"><b>Preview</b>Not online yet. Approvals and notes save to the preview server only.</div>
 
 <header class="zbar">
   <div class="wrap">
@@ -160,6 +167,10 @@
           </div>
         </div>
         <div class="verdict" id="verdict"></div>
+        <div class="notes" id="notes" style="display:none">
+          <div class="field-label">Your notes on VFX02</div>
+          <ol class="notes-list" id="notes-list"></ol>
+        </div>
       </div>
     </div>
 
@@ -267,24 +278,75 @@
     else if (e.key === 'f' || e.key === 'F') setMode('final-only');
   });
 
-  // Approve / note (front end only until the client server exists)
+  // Approve / note. Saved as append-only events via /api/zones/ed/events
+  // (local preview server now; Cloudflare Worker + D1 later, same shape).
+  const ZONE = 'ed', SHOT = 'VFX02', API = `/api/zones/${ZONE}/events`;
   const verdict = document.getElementById('verdict'), tag = document.getElementById('vfx02-tag'), decide = shot.querySelector('.decide');
-  const setVerdict = (kind, html) => {
-    verdict.className = 'verdict show ' + kind;
-    verdict.innerHTML = html + '<button class="undo">Undo</button>';
-    decide.style.display = 'none'; shot.classList.remove('noting');
-    verdict.querySelector('.undo').onclick = () => {
-      verdict.className = 'verdict'; decide.style.display = '';
-      tag.className = 'tag tag-info'; tag.textContent = 'Ready for review';
-      document.getElementById('approved').textContent = '0';
-    };
-  };
-  shot.querySelector('.approve').onclick = () => {
-    setVerdict('ok', '<i class="ti ti-circle-check"></i>You approved VFX02. Thank you.');
-    tag.className = 'tag tag-success'; tag.textContent = 'Approved';
-    document.getElementById('approved').textContent = '1';
-    toast('VFX02 approved. (Preview: not saved yet.)');
-  };
+  const notesList = document.getElementById('notes-list'), notesWrap = document.getElementById('notes');
+  let events = [], busy = false;
+
+  function fold(all, s) {
+    const withdrawn = new Set(all.filter(e => e.kind === 'withdraw').map(e => e.ref));
+    const live = all.filter(e => e.shot === s && e.kind !== 'withdraw' && !withdrawn.has(e.id));
+    return { latest: live[live.length - 1], notes: live.filter(e => e.kind === 'note') };
+  }
+  const when = iso => new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  function renderState() {
+    const { latest, notes } = fold(events, SHOT);
+    verdict.className = 'verdict'; verdict.innerHTML = '';
+    decide.style.display = '';
+    shot.querySelector('.approve').style.display = '';
+    if (!latest) { tag.className = 'tag tag-info'; tag.textContent = 'Ready for review'; }
+    else if (latest.kind === 'approve') {
+      tag.className = 'tag tag-success'; tag.textContent = 'Approved';
+      verdict.className = 'verdict show ok';
+      verdict.innerHTML = '<i class="ti ti-circle-check"></i><span>You approved VFX02. Thank you.</span>';
+      decide.style.display = 'none';
+    } else {
+      tag.className = 'tag tag-warning'; tag.textContent = 'Changes requested';
+      verdict.className = 'verdict show note';
+      verdict.innerHTML = '<i class="ti ti-message-check"></i><span>Note sent. We\'ll reply by email.</span>';
+    }
+    if (latest) {
+      const u = document.createElement('button'); u.className = 'undo'; u.textContent = 'Undo';
+      u.onclick = () => save({ shot: SHOT, kind: 'withdraw', ref: latest.id }, latest.kind === 'approve' ? 'Approval withdrawn.' : 'Note withdrawn.');
+      verdict.appendChild(u);
+    }
+    notesList.innerHTML = '';
+    notes.slice().reverse().forEach(n => {
+      const li = document.createElement('li');
+      const meta = document.createElement('div'); meta.className = 'nmeta';
+      meta.textContent = (n.frame ? `Frame ${n.frame} \u00b7 ` : '') + when(n.created_at);
+      const body = document.createElement('div'); body.className = 'nbody'; body.textContent = n.body;
+      li.append(meta, body); notesList.appendChild(li);
+    });
+    notesWrap.style.display = notes.length ? '' : 'none';
+    const approved = ['VFX01', 'VFX02'].filter(s => (fold(events, s).latest || {}).kind === 'approve').length;
+    document.getElementById('approved').textContent = approved;
+  }
+
+  async function load() {
+    try {
+      const r = await fetch(API, { credentials: 'same-origin' });
+      if (!r.ok) throw new Error(r.status);
+      events = (await r.json()).events; renderState();
+    } catch (e) { toast('Couldn\'t load your earlier notes. Refresh to try again.'); }
+  }
+
+  async function save(payload, okMsg) {
+    if (busy) return false;
+    busy = true; shot.querySelectorAll('.decide button, .send-note, .undo').forEach(b => b.disabled = true);
+    try {
+      const r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || r.status);
+      events.push(j.event); renderState(); toast(okMsg); return true;
+    } catch (e) { toast('Couldn\'t save. ' + (e.message && isNaN(e.message) ? e.message : 'Check your connection and try again.')); return false; }
+    finally { busy = false; shot.querySelectorAll('.decide button, .send-note, .undo').forEach(b => b.disabled = false); }
+  }
+
+  shot.querySelector('.approve').onclick = () => save({ shot: SHOT, kind: 'approve', frame: frameOf(final.currentTime) }, 'VFX02 approved. Thank you.');
   shot.querySelector('.note-btn').onclick = () => {
     pause();
     const ta = document.getElementById('note-text');
@@ -292,13 +354,15 @@
     shot.classList.add('noting'); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
   };
   shot.querySelector('.cancel').onclick = () => shot.classList.remove('noting');
-  shot.querySelector('.send-note').onclick = () => {
+  shot.querySelector('.send-note').onclick = async () => {
     const ta = document.getElementById('note-text');
-    if (!ta.value.replace(/^Frame \d+:\s*/, '').trim()) { ta.focus(); toast('Add a note first, then send.'); return; }
-    setVerdict('note', '<i class="ti ti-message-check"></i>Note sent. We\'ll reply by email.');
-    tag.className = 'tag tag-warning'; tag.textContent = 'Changes requested';
-    toast('Your note on VFX02 was sent. (Preview: not saved yet.)');
+    const m = ta.value.match(/^Frame (\d+):\s*/);
+    const text = ta.value.replace(/^Frame \d+:\s*/, '').trim();
+    if (!text) { ta.focus(); toast('Add a note first, then send.'); return; }
+    const ok = await save({ shot: SHOT, kind: 'note', frame: m ? +m[1] : frameOf(final.currentTime), body: text }, 'Your note on VFX02 was sent.');
+    if (ok) { ta.value = ''; shot.classList.remove('noting'); }
   };
+  load();
 </script>
 </body>
 </html>
