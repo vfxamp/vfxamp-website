@@ -91,6 +91,11 @@
   }
   .btn-primary { background: var(--accent); color: var(--on-accent); }
   .btn-primary:hover { background: #1C94A4; }
+  button.btn { border: none; cursor: pointer; font-family: inherit; }
+  .contact-line { margin-top: 16px; display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--text3); }
+  .contact-line .mono { font-family: "IBM Plex Mono", monospace; color: var(--text2); user-select: all; }
+  .contact-line a { color: var(--text3); text-decoration: underline; text-underline-offset: 3px; transition: color 120ms ease-out; }
+  .contact-line a:hover { color: var(--accent); }
   .btn-secondary { border: 1px solid var(--border-visible); color: var(--text1); }
   .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
 
@@ -142,7 +147,12 @@
     </div>
 
     <div class="actions">
-      <a class="btn btn-primary" href="mailto:hello@vfxamp.com">Get in touch <i class="ti ti-arrow-right"></i></a>
+      <button class="btn btn-primary" id="contact" type="button"><span id="contact-label">Get in touch</span> <i class="ti ti-copy" id="contact-icon"></i></button>
+    </div>
+    <div class="contact-line">
+      <span class="mono" id="contact-email">hello@vfxamp.com</span>
+      <span class="sep">&middot;</span>
+      <a href="mailto:hello@vfxamp.com">Open in your email app</a>
     </div>
   </div>
 </main>
@@ -151,5 +161,27 @@
   <div class="wrap"><span>&copy; 2026 VFXAmp</span><span class="mono">vfxamp.com</span></div>
 </footer>
 
+<script>
+  // Copy the address rather than relying on mailto (many PCs have no email app, so mailto opens a blank browser tab).
+  (function () {
+    var EMAIL = 'hello@vfxamp.com', btn = document.getElementById('contact'),
+        label = document.getElementById('contact-label'), icon = document.getElementById('contact-icon'), t;
+    function done(msg, ok) {
+      label.textContent = msg; icon.className = 'ti ' + (ok ? 'ti-check' : 'ti-mail');
+      clearTimeout(t); t = setTimeout(function () { label.textContent = 'Get in touch'; icon.className = 'ti ti-copy'; }, 2800);
+    }
+    function fallback() {
+      var r = document.createRange(); r.selectNodeContents(document.getElementById('contact-email'));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      done(ok ? 'Copied: ' + EMAIL : 'Email us at ' + EMAIL, ok);
+    }
+    btn.addEventListener('click', function () {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(EMAIL).then(function () { done('Copied: ' + EMAIL, true); }, fallback);
+      } else fallback();
+    });
+  })();
+</script>
 </body>
 </html>
