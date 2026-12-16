@@ -1,0 +1,8 @@
+# Phase 1: landing page only, static assets on Cloudflare Workers.
+# Cloudflare Workers Builds settings:  build = python3 deploy/build.py --landing-only   deploy = npx wrangler deploy
+# The full client-zone Worker (Access, D1, R2) is drafted in deploy/worker/ for later.
+name = "vfxamp-website"
+compatibility_date = "2026-11-15"
+
+[assets]
+directory = "./dist"

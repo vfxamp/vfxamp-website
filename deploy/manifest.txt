@@ -6,5 +6,6 @@
 #   clients/*/media/     client footage lives in private R2, served by the Worker after an identity check
 #   clients/access.json, HANDOFF.md, server/, data/, deploy/
 index.html
+favicon.svg
 clients/zone.css
 clients/ed/index.html

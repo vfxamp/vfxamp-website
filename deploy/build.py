@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build dist/ from deploy/manifest.txt, then refuse to finish if anything private slipped in.
 
-  python3 deploy/build.py
+  python3 deploy/build.py                    full site (needs Access + Worker live)
+  python3 deploy/build.py --landing-only     phase 1: landing page only
 """
 import json
 import os
@@ -13,7 +14,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
 LIMIT = 25 * 1024 * 1024  # Workers static asset per-file limit
 
-entries = [l.strip() for l in open(os.path.join(ROOT, "deploy", "manifest.txt"))
+LANDING = "--landing-only" in sys.argv
+MANIFEST = "manifest-landing.txt" if LANDING else "manifest.txt"
+entries = [l.strip() for l in open(os.path.join(ROOT, "deploy", MANIFEST))
            if l.strip() and not l.lstrip().startswith("#")]
 
 shutil.rmtree(DIST, ignore_errors=True)
@@ -24,6 +27,10 @@ for rel in entries:
     dst = os.path.join(DIST, rel)
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     shutil.copy2(src, dst)
+    if LANDING and rel.endswith(".html"):
+        html = open(dst).read()
+        html = re.sub(r'\s*<a [^>]*data-deploy="zones"[^>]*>.*?</a>', "", html, flags=re.S)
+        open(dst, "w").write(html)
 
 # Safety checks on what's about to ship.
 emails = set()
@@ -47,6 +54,6 @@ if problems:
     shutil.rmtree(DIST, ignore_errors=True)
     sys.exit("build: refused\n  " + "\n  ".join(problems))
 
-print("dist/ built: %d files" % len(entries))
+print("dist/ built (%s): %d files" % (MANIFEST, len(entries)))
 for rel in entries:
     print("  " + rel)

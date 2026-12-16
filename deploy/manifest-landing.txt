@@ -1,0 +1,4 @@
+# Phase 1: landing page only. Client zones stay off until Cloudflare Access is set up.
+# The "Client zone" header link (data-deploy="zones") is stripped from this build.
+index.html
+favicon.svg
